@@ -3,349 +3,402 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PEMADUR-AI | Pembaris Maju Undur Digital</title>
-    <!-- PWA Manifest Meta -->
-    <meta name="theme-color" content="#3B82F6">
-    <meta name="description" content="Aplikasi Pembaris Maju Undur Interaktif Berasaskan AI untuk Operasi Asas Matematik">
+    <title>PEMADUR-AI | Pembaris Maju Mundur Digital</title>
     
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="PEMADUR-AI - Inovasi Digital Pembelajaran Operasi Integer & Nombor dengan Visualisasi Pembaris Interaktif dan Suara AI Bahasa Melayu.">
+    
+    <!-- Inline PWA Manifest -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"PEMADUR-AI","short_name":"PEMADUR-AI","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#4f46e5","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3771/3771278.png","sizes":"512x512","type":"image/png"}]}'>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts & FontAwesome -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    
     <style>
-        body { font-family: 'Fredoka', sans-serif; background-color: #f0f9ff; }
-        .ruler-box { min-width: 55px; height: 75px; transition: all 0.3s ease; }
-        .clip-avatar { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .pulse-active { animation: pulse 1s infinite alternate; }
-        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 50%, #eff6ff 100%);
+            min-height: 100vh;
+        }
+
+        .font-fun {
+            font-family: 'Fredoka', cursive;
+        }
+
+        /* Custom Ruler Styling */
+        .ruler-container {
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+        }
+
+        .ruler-mark {
+            transition: all 0.3s ease;
+        }
+
+        .ruler-mark.active {
+            transform: scale(1.15);
+            font-weight: 800;
+        }
+
+        #mascotContainer {
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between p-3 md:p-6 text-slate-800">
+<body class="p-3 md:p-6 text-slate-800">
 
-    <!-- HEADER / TAJUK -->
-    <header class="w-full max-w-4xl flex items-center justify-between bg-white p-4 rounded-2xl shadow-md border-b-4 border-blue-500">
-        <div class="flex items-center gap-3">
-            <div class="bg-blue-600 text-white p-3 rounded-xl text-2xl font-bold shadow-inner">
-                <i class="fa-solid fa-ruler-horizontal"></i>
-            </div>
-            <div>
-                <h1 class="text-xl md:text-2xl font-bold text-blue-700 tracking-wide">PEMADUR - AI</h1>
-                <p class="text-xs text-slate-500">Inovasi Pembaris Maju Undur (SK Seri Dayong)</p>
-            </div>
-        </div>
-        <!-- Pilihan Mod -->
-        <div class="flex items-center gap-2">
-            <select id="modeSelect" onchange="changeMode()" class="bg-blue-50 text-blue-800 font-semibold text-xs md:text-sm p-2 rounded-xl border border-blue-300 focus:outline-none">
-                <option value="primary">Mod Tahap 1 (0 hingga 20)</option>
-                <option value="integer">Mod Integer Sekolah Menengah (-10 hingga 10)</option>
-            </select>
-            <button onclick="toggleAudio()" id="audioBtn" class="bg-emerald-500 text-white p-2.5 rounded-xl shadow hover:bg-emerald-600 transition">
-                <i class="fa-solid fa-volume-high"></i>
-            </button>
-        </div>
-    </header>
+    <div class="max-w-4xl mx-auto space-y-6">
 
-    <!-- PANEL INPUT & SOALAN -->
-    <main class="w-full max-w-4xl my-4 flex flex-col gap-5">
-        
-        <!-- Kad Soalan & Kawalan -->
-        <div class="bg-white p-5 rounded-3xl shadow-lg border-2 border-blue-100 flex flex-col items-center gap-4">
-            <div class="flex items-center gap-2 md:gap-4 text-2xl md:text-4xl font-bold text-slate-700 bg-slate-50 px-6 py-3 rounded-2xl border">
-                <input type="number" id="num1" value="6" class="w-16 md:w-20 text-center bg-white border-2 border-blue-400 rounded-xl py-1 text-blue-600 focus:outline-none">
-                <select id="operator" class="bg-white border-2 border-blue-400 rounded-xl px-2 py-1 text-blue-600 focus:outline-none">
-                    <option value="+">+</option>
-                    <option value="-">-</option>
-                </select>
-                <input type="number" id="num2" value="7" class="w-16 md:w-20 text-center bg-white border-2 border-blue-400 rounded-xl py-1 text-blue-600 focus:outline-none">
-                <span>=</span>
-                <span id="answerDisplay" class="text-emerald-600 bg-emerald-50 px-4 py-1 rounded-xl border-2 border-emerald-300">?</span>
-            </div>
-
-            <!-- Butang Tindakan -->
-            <div class="flex flex-wrap gap-3 justify-center w-full">
-                <button onclick="startCalculation()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-base px-6 py-3 rounded-2xl shadow-lg transition duration-200 flex items-center gap-2">
-                    <i class="fa-solid fa-play"></i> Mula Pengiraan AI
-                </button>
-                <button onclick="generateRandomQuestion()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-base px-5 py-3 rounded-2xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-dice"></i> Soalan Rawak
-                </button>
-                <button onclick="resetRuler()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base px-5 py-3 rounded-2xl transition">
-                    <i class="fa-solid fa-rotate-left"></i> Reset
-                </button>
-            </div>
-        </div>
-
-        <!-- VISUAL PEMBARIS PEMADUR INTERAKTIF -->
-        <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-blue-400 relative overflow-hidden">
-            
-            <!-- Papan Maklum Balas / Cikgu AI -->
-            <div class="mb-6 bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4 rounded-2xl shadow flex items-center gap-4">
-                <div class="text-3xl bg-white/20 p-2 rounded-xl">🤖</div>
+        <!-- HEADER BANNER -->
+        <header class="bg-white/80 backdrop-blur-md rounded-3xl p-5 md:p-6 shadow-xl border border-white/50 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <div class="w-16 h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-indigo-200 font-bold font-fun">
+                    📏
+                </div>
                 <div>
-                    <h3 class="font-bold text-xs text-blue-200 uppercase tracking-wider">Pembimbing AI PEMADUR</h3>
-                    <p id="aiGuidanceText" class="text-sm md:text-base font-medium">Sedia! Masukkan soalan dan tekan "Mula Pengiraan AI".</p>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-indigo-950 font-fun tracking-wide flex items-center gap-2 justify-center md:justify-start">
+                        PEMADUR-AI
+                        <span class="text-xs bg-indigo-100 text-indigo-700 font-sans px-2.5 py-1 rounded-full border border-indigo-200">v2.0 PWA</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-600 font-medium mt-0.5">
+                        Pembaris Maju Mundur Digital & Pembantu Suara AI Bahasa Melayu
+                    </p>
                 </div>
             </div>
 
-            <!-- Kontainer Pembaris Nombor (Scrollable) -->
-            <div class="overflow-x-auto pb-8 pt-12 px-4 scrollbar-thin scrollbar-thumb-blue-300" id="rulerContainer">
-                <div class="relative inline-flex border-4 border-blue-600 bg-blue-50 rounded-2xl p-1 shadow-inner" id="rulerTrack">
-                    
-                    <!-- KELIP / MASKOT (Animated Clip) -->
-                    <div id="clipAvatar" class="clip-avatar absolute -top-10 left-0 w-[55px] flex flex-col items-center z-20 pointer-events-none">
-                        <span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow mb-1">KLIP</span>
-                        <!-- Visual Klip Kertas Fizikal / Maskot -->
-                        <div class="w-8 h-12 border-4 border-red-500 rounded-full bg-white/80 shadow-md flex items-center justify-center">
-                            <div class="w-3 h-8 border-2 border-red-400 rounded-full"></div>
+            <!-- MOD SWITCHER -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                <button id="btnModInteger" onclick="setMode('integer')" class="px-4 py-2 rounded-xl font-bold text-xs md:text-sm transition-all shadow-sm bg-indigo-600 text-white">
+                    <i class="fa-solid fa-arrows-left-right mr-1"></i> Mod Integer (-10 s/d +10)
+                </button>
+                <button id="btnModAsas" onclick="setMode('asas')" class="px-4 py-2 rounded-xl font-bold text-xs md:text-sm text-slate-600 hover:text-indigo-600 transition-all">
+                    <i class="fa-solid fa-plus-minus mr-1"></i> Mod Asas (0 s/d 20)
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN PANEL: INPUT & VISUALIZER -->
+        <main class="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+            <!-- KANAN: INPUT & CONTROL (5 COLS) -->
+            <section class="md:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl p-5 md:p-6 shadow-xl border border-white/50 space-y-5 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-calculator text-indigo-600"></i> Masukkan Soalan
+                    </h2>
+
+                    <!-- FORM OPERASI -->
+                    <div class="grid grid-cols-3 gap-2 items-center">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Nombor 1</label>
+                            <input type="number" id="num1" value="-3" class="w-full text-center text-xl font-bold p-3 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-indigo-500 focus:outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Operasi</label>
+                            <select id="operator" class="w-full text-center text-xl font-bold p-3 bg-indigo-50 border-2 border-indigo-200 text-indigo-700 rounded-2xl focus:border-indigo-500 focus:outline-none cursor-pointer transition-all">
+                                <option value="+">+</option>
+                                <option value="-">-</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Nombor 2</label>
+                            <input type="number" id="num2" value="5" class="w-full text-center text-xl font-bold p-3 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-indigo-500 focus:outline-none transition-all">
                         </div>
                     </div>
 
-                    <!-- Cells Pembaris akan di-generate oleh JS -->
+                    <!-- PRESET SOALAN CEPAT -->
+                    <div class="mt-4">
+                        <span class="text-xs font-semibold text-slate-500 block mb-2">Pilihan Soalan Pantas:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setQuickQuestion(-3, '+', 7)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all">-3 + 7</button>
+                            <button onclick="setQuickQuestion(4, '-', 6)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all">4 - 6</button>
+                            <button onclick="setQuickQuestion(-2, '-', 4)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all">-2 - 4</button>
+                            <button onclick="setQuickQuestion(5, '+', 3)" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all">5 + 3</button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            
-            <!-- Petunjuk Arahan -->
-            <div class="flex justify-between items-center mt-3 text-xs md:text-sm font-bold text-slate-500 border-t pt-3">
-                <span class="flex items-center gap-1 text-red-500"><i class="fa-solid fa-arrow-left"></i> UNDUR (Tolak)</span>
-                <span class="text-blue-600"><i class="fa-solid fa-arrows-left-right"></i> Garis Nombor PEMADUR</span>
-                <span class="flex items-center gap-1 text-emerald-600">MAJU (Tambah) <i class="fa-solid fa-arrow-right"></i></span>
-            </div>
-        </div>
 
-    </main>
+                <!-- BUTTON EXECUTE -->
+                <button onclick="kiraDanVisualkan()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold text-base rounded-2xl shadow-lg shadow-indigo-300 transform active:scale-95 transition-all flex items-center justify-center gap-2 mt-4">
+                    <i class="fa-solid fa-play"></i> Mula Pengiraan AI & Visual
+                </button>
+            </section>
 
-    <!-- FOOTER / INFO INOVASI -->
-    <footer class="w-full max-w-4xl text-center text-xs text-slate-500 py-3">
-        <p>Inovasi Matematik Interaktif • Kumpulan B1 SK Seri Dayong © 2026</p>
-    </footer>
+            <!-- KIRI: PEMBARIS & AI EXPLANATION (7 COLS) -->
+            <section class="md:col-span-7 space-y-6">
 
-    <!-- JAVASCRIPT LOGIK PWA & AI -->
+                <!-- VISUAL PEMBARIS CARD -->
+                <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 md:p-6 shadow-xl border border-white/50 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-ruler-horizontal text-emerald-600"></i> Pembaris Maju Mundur
+                        </h2>
+                        <span id="posIndicator" class="text-xs font-bold px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full border border-emerald-200">
+                            Kedudukan: 0
+                        </span>
+                    </div>
+
+                    <!-- CONTAINER PEMBARIS INTERAKTIF -->
+                    <div class="ruler-container p-4 bg-amber-50/80 rounded-2xl border-2 border-amber-200 shadow-inner relative min-h-[140px] flex flex-col justify-end">
+                        
+                        <!-- MASCOT / ANIMATION CHAR -->
+                        <div id="mascotContainer" class="absolute top-2 flex flex-col items-center" style="left: 50%; transform: translateX(-50%);">
+                            <div class="bg-indigo-600 text-white px-2 py-0.5 rounded-md text-[10px] font-bold shadow-md mb-1 animate-bounce">
+                                Si PEMADUR
+                            </div>
+                            <div class="text-3xl filter drop-shadow-md">
+                                🤖
+                            </div>
+                        </div>
+
+                        <!-- LINE PEMBARIS -->
+                        <div class="w-full h-2 bg-amber-800 rounded-full mb-2 relative"></div>
+
+                        <!-- SENGGATAN NOMBOR -->
+                        <div id="rulerMarks" class="flex justify-between items-end text-xs font-bold text-amber-900 min-w-[500px]">
+                            <!-- Generated via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI EXPLANATION & AUDIO PLAYER CARD -->
+                <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 md:p-6 shadow-xl border border-white/50 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-robot text-purple-600"></i> Penjelasan AI & Suara
+                        </h2>
+                        <span id="voiceBadge" class="text-[11px] font-semibold px-2.5 py-1 bg-purple-100 text-purple-700 rounded-lg">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Suara BM Aktif
+                        </span>
+                    </div>
+
+                    <!-- PENJELASAN TEKS AI -->
+                    <div id="aiOutput" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-sm leading-relaxed text-slate-700 space-y-2">
+                        Tekan butang <strong>"Mula Pengiraan AI"</strong> untuk melihat pergerakan langkah demi langkah dan mendengar penjelasan suara secara fasih.
+                    </div>
+
+                    <!-- AUDIO CONTROL BUTTONS -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <button onclick="sebutTeksLengkap()" class="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs md:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-volume-high"></i> Sebut Semula Penjelasan
+                        </button>
+                        <button onclick="hentikanSuara()" class="px-4 py-3 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs md:text-sm rounded-xl transition-all flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-volume-xmark"></i> Henti
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-xs text-slate-500 py-4 font-medium">
+            Inovasi Matematik PEMADUR-AI &copy; 2026 | Sesuai untuk Kegunaan Pertandingan Inovasi & PWA Digital Learning
+        </footer>
+
+    </div>
+
+    <!-- JAVASCRIPT CODE -->
     <script>
-        // Data & State Aplikasi
-        let minNum = 0;
-        let maxNum = 20;
-        let currentPosition = 0;
-        let isAudioEnabled = true;
-        let isAnimating = false;
+        let currentMode = 'integer'; // 'integer' (-10 to 10) atau 'asas' (0 to 20)
+        let minVal = -10;
+        let maxVal = 10;
+        let currentStepText = "";
 
-        // Inisialisasi Aplikasi
+        // Setup Awal
         window.onload = () => {
-            renderRuler();
-            registerServiceWorker();
-            speak("Selamat datang ke Pembaris Maju Undur Digital!");
+            initRuler();
+            preloadVoices();
         };
 
-        // Menjana Garis Nombor Pembaris
-        function renderRuler() {
-            const track = document.getElementById('rulerTrack');
-            // Kekalkan Klip Avatar
-            const avatarHTML = document.getElementById('clipAvatar').outerHTML;
-            track.innerHTML = avatarHTML;
+        function preloadVoices() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                if (speechSynthesis.onvoiceschanged !== undefined) {
+                    speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+                }
+            }
+        }
 
-            for (let i = minNum; i <= maxNum; i++) {
-                const box = document.createElement('div');
-                box.className = `ruler-box flex flex-col items-center justify-between border-r-2 border-blue-300 p-2 font-bold text-slate-700 hover:bg-blue-100 cursor-pointer transition select-none ${i === 0 ? 'bg-yellow-100' : ''}`;
-                box.id = `box-${i}`;
-                box.onclick = () => setClipToNumber(i);
+        // Tukar Mod (Integer vs Asas)
+        function setMode(mode) {
+            currentMode = mode;
+            const btnInt = document.getElementById('btnModInteger');
+            const btnAsas = document.getElementById('btnModAsas');
+
+            if (mode === 'integer') {
+                minVal = -10;
+                maxVal = 10;
+                btnInt.className = "px-4 py-2 rounded-xl font-bold text-xs md:text-sm transition-all shadow-sm bg-indigo-600 text-white";
+                btnAsas.className = "px-4 py-2 rounded-xl font-bold text-xs md:text-sm text-slate-600 hover:text-indigo-600 transition-all";
+                document.getElementById('num1').value = "-3";
+                document.getElementById('num2').value = "5";
+            } else {
+                minVal = 0;
+                maxVal = 20;
+                btnAsas.className = "px-4 py-2 rounded-xl font-bold text-xs md:text-sm transition-all shadow-sm bg-indigo-600 text-white";
+                btnInt.className = "px-4 py-2 rounded-xl font-bold text-xs md:text-sm text-slate-600 hover:text-indigo-600 transition-all";
+                document.getElementById('num1').value = "4";
+                document.getElementById('num2').value = "8";
+            }
+            initRuler();
+        }
+
+        // Bina Senggatan Pembaris
+        function initRuler() {
+            const rulerContainer = document.getElementById('rulerMarks');
+            rulerContainer.innerHTML = '';
+
+            for (let i = minVal; i <= maxVal; i++) {
+                const mark = document.createElement('div');
+                mark.className = `ruler-mark flex flex-col items-center flex-1 id-mark-${i}`;
                 
-                box.innerHTML = `
-                    <div class="w-full h-3 border-b-2 border-slate-400"></div>
-                    <span class="text-base md:text-xl">${i}</span>
+                const isZero = i === 0;
+                const markHeight = isZero ? 'h-6 bg-red-600 w-1' : (i % 5 === 0 ? 'h-5 bg-amber-900 w-0.5' : 'h-3 bg-amber-700 w-0.5');
+
+                mark.innerHTML = `
+                    <span class="text-[10px] mb-1 ${isZero ? 'text-red-600 font-extrabold' : 'text-amber-950'}">${i}</span>
+                    <div class="${markHeight} rounded-full"></div>
                 `;
-                track.appendChild(box);
+                rulerContainer.appendChild(mark);
             }
-            // Tetapkan Klip ke kedudukan awal
-            setTimeout(() => setClipToNumber(minNum), 100);
+            updateMascotPosition(0);
         }
 
-        // Menggerakkan Klip Kertas ke Nombor Tertentu
-        function setClipToNumber(num) {
-            const box = document.getElementById(`box-${num}`);
-            const clip = document.getElementById('clipAvatar');
-            if (box && clip) {
-                const boxRect = box.offsetLeft;
-                clip.style.transform = `translateX(${boxRect}px)`;
-                currentPosition = num;
-            }
+        function setQuickQuestion(n1, op, n2) {
+            document.getElementById('num1').value = n1;
+            document.getElementById('operator').value = op;
+            document.getElementById('num2').value = n2;
+            kiraDanVisualkan();
         }
 
-        // Logik Pengiraan & Animasi Langkah demi Langkah (AI Engine)
-        async function startCalculation() {
-            if (isAnimating) return;
-            isAnimating = true;
+        // Pergerakan Maskot pada Pembaris
+        function updateMascotPosition(val) {
+            const clampedVal = Math.max(minVal, Math.min(maxVal, val));
+            const totalSteps = maxVal - minVal;
+            const currentOffset = clampedVal - minVal;
+            const percentage = (currentOffset / totalSteps) * 100;
 
-            const n1 = parseInt(document.getElementById('num1').value);
-            const n2 = parseInt(document.getElementById('num2').value);
+            const mascot = document.getElementById('mascotContainer');
+            mascot.style.left = `${percentage}%`;
+
+            document.getElementById('posIndicator').innerText = `Kedudukan: ${clampedVal}`;
+        }
+
+        // LOGIK UTAMA PENGIRAAN & VISUALISASI AI
+        function kiraDanVisualkan() {
+            const n1 = parseInt(document.getElementById('num1').value) || 0;
             const op = document.getElementById('operator').value;
-            const answerDisplay = document.getElementById('answerDisplay');
+            const n2 = parseInt(document.getElementById('num2').value) || 0;
 
-            answerDisplay.innerText = "?";
+            let jawapan = 0;
+            let pergerakanArah = "";
 
-            // Validasi Julat
-            if (n1 < minNum || n1 > maxNum) {
-                updateAIGuidance(`Sila pastikan nombor pertama di dalam julat ${minNum} hingga ${maxNum}.`);
-                isAnimating = false;
-                return;
+            if (op === '+') {
+                jawapan = n1 + n2;
+                pergerakanArah = n2 >= 0 ? "MAJU (ke kanan)" : "MUNDUR (ke kiri)";
+            } else {
+                jawapan = n1 - n2;
+                pergerakanArah = n2 >= 0 ? "MUNDUR (ke kiri)" : "MAJU (ke kanan)";
             }
 
-            // Langkah 1: Letak klip pada nombor pertama
-            updateAIGuidance(`Langkah 1: Letakkan klip pada nombor asal iaitu ${n1}.`);
-            speak(`Letakkan klip pada nombor ${n1}.`);
-            setClipToNumber(n1);
-            playPopSound();
-            await sleep(1500);
+            // Gerakkan maskot ke kedudukan awal
+            updateMascotPosition(n1);
 
-            // Langkah 2: Kenal pasti Operasi (Maju / Undur)
-            const isAddition = (op === '+');
-            const targetAnswer = isAddition ? (n1 + n2) : (n1 - n2);
+            const n1Kata = n1 < 0 ? `negatif ${Math.abs(n1)}` : `${n1}`;
+            const n2Kata = n2 < 0 ? `negatif ${Math.abs(n2)}` : `${n2}`;
+            const jawapanKata = jawapan < 0 ? `negatif ${Math.abs(jawapan)}` : `${jawapan}`;
+            const opKata = op === '+' ? "tambah" : "tolak";
 
-            if (targetAnswer < minNum || targetAnswer > maxNum) {
-                updateAIGuidance(`Jawapan (${targetAnswer}) terluar daripada julat pembaris (${minNum} hingga ${maxNum}).`);
-                speak("Jawapan di luar julat pembaris.");
-                isAnimating = false;
-                return;
-            }
+            const langkahText = `
+                <div class="font-bold text-indigo-900 text-base mb-1">
+                    Soalan: ${n1} ${op} ${n2} = <span class="text-emerald-600 font-extrabold text-lg">${jawapan}</span>
+                </div>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>Mula berada di nombor <strong>${n1Kata}</strong>.</li>
+                    <li>Operasi <strong>${opKata.toUpperCase()} ${n2Kata}</strong>: Berjalan <strong>${Math.abs(n2)} langkah</strong> ke arah <strong>${pergerakanArah}</strong>.</li>
+                    <li>Kedudukan akhir ialah di nombor <strong>${jawapanKata}</strong>.</li>
+                </ol>
+            `;
 
-            const directionText = isAddition ? "MAJU ke hadapan (kanan)" : "UNDUR ke belakang (kiri)";
-            updateAIGuidance(`Langkah 2: Operasi ${isAddition ? 'Tambah (+)' : 'Tolak (-)'}. Gerak ${directionText} sebanyak ${n2} langkah.`);
-            speak(`Sebab operasi ${isAddition ? 'tambah' : 'tolak'}, kita gerak ${isAddition ? 'maju' : 'undur'} ${n2} langkah.`);
-            await sleep(2000);
+            document.getElementById('aiOutput').innerHTML = langkahText;
 
-            // Langkah 3: Animasi Melangkah Satu demi Satu
-            let curr = n1;
-            for (let step = 1; step <= n2; step++) {
-                curr = isAddition ? (curr + 1) : (curr - 1);
-                setClipToNumber(curr);
-                playStepSound();
-                
-                updateAIGuidance(`Melangkah ${isAddition ? 'Maju' : 'Undur'}: Langkah ${step} ➔ Berhenti di nombor ${curr}`);
-                speak(`${step}`);
-                await sleep(800);
-            }
+            // Animasi Pergerakan Selepas Delay Ringkas
+            setTimeout(() => {
+                updateMascotPosition(jawapan);
+            }, 500);
 
-            // Langkah 4: Keputusan Jawapan
-            answerDisplay.innerText = targetAnswer;
-            updateAIGuidance(`Selesai! Klip berhenti di nombor ${targetAnswer}. Jadi, ${n1} ${op} ${n2} = ${targetAnswer}. Syabas! 🎉`);
-            speak(`Jawapan akhir ialah ${targetAnswer}. Syabas!`);
-            playCheerSound();
+            // Teks Khusus untuk Suara BM yang Fasih
+            currentStepText = `Soalan: ${n1Kata} ${opKata} ${n2Kata}. Langkah pertama, mula di nombor ${n1Kata}. Kemudian, bergerak ${Math.abs(n2)} langkah ${pergerakanArah}. Jawapan akhir ialah ${jawapanKata}.`;
 
-            isAnimating = false;
+            sebutTeksLengkap();
         }
 
-        // Pembantu Suara AI (Web Speech API)
-        function speak(text) {
-            if (!isAudioEnabled || !('speechSynthesis' in window)) return;
+        // ==========================================
+        // ENJIN SUARA TEXT-TO-SPEECH (BM FASIH)
+        // ==========================================
+        function bersihkanTeksUntukBM(teks) {
+            if (!teks) return '';
+            let t = teks.toString();
+            t = t.replace(/-\s*(\d+)/g, " negatif $1 ");
+            t = t.replace(/\+/g, " tambah ");
+            t = t.replace(/=/g, " sama dengan ");
+            return t.replace(/\s+/g, ' ').trim();
+        }
+
+        function sebutTeksLengkap() {
+            if (!currentStepText) {
+                currentStepText = "Sila masukkan soalan dan tekan mula pengiraan.";
+            }
+
+            if (!('speechSynthesis' in window)) {
+                alert("Pelayar anda tidak menyokong kemudahan sebutan suara.");
+                return;
+            }
+
             window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'ms-MY'; // Bahasa Melayu
-            utterance.rate = 0.9; // Kelajuan sesuai untuk murid sekolah rendah
+
+            const teksBersih = bersihkanTeksUntukBM(currentStepText);
+            const utterance = new SpeechSynthesisUtterance(teksBersih);
+
+            utterance.lang = 'ms-MY';
+            utterance.rate = 0.85; // Kelajuan perlahan & jelas
+            utterance.pitch = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+
+            // Cari Suara BM / ID
+            const malayVoice = voices.find(v => 
+                v.lang.startsWith('ms') || 
+                v.lang.startsWith('id') || 
+                v.name.toLowerCase().includes('melayu') ||
+                v.name.toLowerCase().includes('malay') ||
+                v.name.toLowerCase().includes('indonesian') ||
+                v.name.toLowerCase().includes('indonesia')
+            );
+
+            if (malayVoice) {
+                utterance.voice = malayVoice;
+            }
+
             window.speechSynthesis.speak(utterance);
         }
 
-        // Sintesis Bunyi Interaktif (Web Audio API - Luar Talian)
-        function playStepSound() {
-            if (!isAudioEnabled) return;
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain); ctx.destination && gain.connect(ctx.destination);
-            osc.frequency.setValueAtTime(400, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.1);
-            gain.gain.setValueAtTime(0.3, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
-            osc.start(); osc.stop(ctx.currentTime + 0.1);
-        }
-
-        function playPopSound() {
-            if (!isAudioEnabled) return;
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.frequency.setValueAtTime(200, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.15);
-            gain.gain.setValueAtTime(0.5, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
-            osc.start(); osc.stop(ctx.currentTime + 0.15);
-        }
-
-        function playCheerSound() {
-            if (!isAudioEnabled) return;
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(300, ctx.currentTime);
-            osc.frequency.linearRampToValueAtTime(600, ctx.currentTime + 0.3);
-            gain.gain.setValueAtTime(0.4, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-            osc.start(); osc.stop(ctx.currentTime + 0.3);
-        }
-
-        // Tukar Mod Aplikasi (Sekolah Rendah vs Integer)
-        function changeMode() {
-            const mode = document.getElementById('modeSelect').value;
-            if (mode === 'primary') {
-                minNum = 0; maxNum = 20;
-                document.getElementById('num1').value = 6;
-                document.getElementById('num2').value = 7;
-            } else {
-                minNum = -10; maxNum = 10;
-                document.getElementById('num1').value = -3;
-                document.getElementById('num2').value = 5;
-            }
-            renderRuler();
-            updateAIGuidance(`Mod bertukar kepada ${mode === 'primary' ? 'Tahap 1 (0–20)' : 'Integer (-10 hingga +10)'}.`);
-        }
-
-        // Utiliti
-        function updateAIGuidance(text) {
-            document.getElementById('aiGuidanceText').innerText = text;
-        }
-
-        function generateRandomQuestion() {
-            const isAdd = Math.random() > 0.5;
-            document.getElementById('operator').value = isAdd ? '+' : '-';
-            
-            if (minNum === 0) {
-                const n1 = Math.floor(Math.random() * 10) + 1;
-                const n2 = Math.floor(Math.random() * 8) + 1;
-                document.getElementById('num1').value = n1;
-                document.getElementById('num2').value = n2;
-            } else {
-                document.getElementById('num1').value = Math.floor(Math.random() * 10) - 5;
-                document.getElementById('num2').value = Math.floor(Math.random() * 5) + 1;
-            }
-            document.getElementById('answerDisplay').innerText = "?";
-        }
-
-        function resetRuler() {
-            setClipToNumber(minNum);
-            document.getElementById('answerDisplay').innerText = "?";
-            updateAIGuidance("Pembaris di-reset. Sedia untuk soalan baru.");
-        }
-
-        function toggleAudio() {
-            isAudioEnabled = !isAudioEnabled;
-            const btn = document.getElementById('audioBtn');
-            btn.innerHTML = isAudioEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
-            btn.className = isAudioEnabled ? 'bg-emerald-500 text-white p-2.5 rounded-xl shadow' : 'bg-slate-400 text-white p-2.5 rounded-xl shadow';
-        }
-
-        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-
-        // PWA Service Worker Registration (Membuat Web Boleh Digunakan Offline)
-        function registerServiceWorker() {
-            if ('serviceWorker' in navigator) {
-                const swCode = `
-                    self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-                    self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
-                `;
-                const blob = new Blob([swCode], { type: 'text/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        function hentikanSuara() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
             }
         }
     </script>
